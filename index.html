@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ideen-Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+      </svg>
+      Ideen-Manager
+    </a>
+    <div class="header-spacer"></div>
+    <button class="btn-icon" id="btn-import" title="JSON importieren">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </button>
+    <button class="btn-icon" id="btn-export" title="JSON exportieren">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <button class="btn btn-primary" id="btn-add">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Neue Idee
+    </button>
+  </div>
+</header>
+
+<input type="file" id="file-import" accept=".json" style="display:none">
+
+<main>
+
+  <!-- ── Stats ── -->
+  <div class="stats-row">
+    <div class="stat-card" data-filter="alle">
+      <span class="stat-label">Gesamt</span>
+      <span class="stat-value" id="stat-alle">0</span>
+    </div>
+    <div class="stat-card" data-filter="kritisch">
+      <span class="stat-label">Kritisch</span>
+      <span class="stat-value" id="stat-kritisch">0</span>
+    </div>
+    <div class="stat-card" data-filter="hoch">
+      <span class="stat-label">Hoch</span>
+      <span class="stat-value" id="stat-hoch">0</span>
+    </div>
+    <div class="stat-card" data-filter="mittel">
+      <span class="stat-label">Mittel</span>
+      <span class="stat-value" id="stat-mittel">0</span>
+    </div>
+    <div class="stat-card" data-filter="niedrig">
+      <span class="stat-label">Niedrig</span>
+      <span class="stat-value" id="stat-niedrig">0</span>
+    </div>
+  </div>
+
+  <!-- ── Toolbar ── -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" class="search-input" placeholder="Suchen…">
+    </div>
+    <select id="status-filter" class="filter-select">
+      <option value="alle">Alle Status</option>
+      <option value="offen">Offen</option>
+      <option value="in-arbeit">In Arbeit</option>
+      <option value="umgesetzt">Umgesetzt</option>
+      <option value="verworfen">Verworfen</option>
+    </select>
+    <select id="category-filter" class="filter-select">
+      <option value="alle">Alle Kategorien</option>
+    </select>
+    <select id="sort-select" class="filter-select">
+      <option value="priority">Priorität</option>
+      <option value="date-desc">Neueste zuerst</option>
+      <option value="date-asc">Älteste zuerst</option>
+      <option value="title">Titel A–Z</option>
+    </select>
+    <div class="view-toggle">
+      <button class="view-btn" data-view="grid" title="Kachelansicht">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="view-btn" data-view="list" title="Listenansicht">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Ideas container ── -->
+  <div id="ideas-container" class="grid-view"></div>
+
+</main>
+
+<!-- ── Add / Edit Modal ── -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Neue Idee</h2>
+      <button class="modal-close" id="modal-close" aria-label="Schließen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <form id="idea-form">
+      <div class="form-group">
+        <label class="form-label" for="idea-title-input">Titel *</label>
+        <input type="text" id="idea-title-input" class="form-input" placeholder="Kurzer, prägnanter Titel…" required maxlength="120">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="idea-desc-input">Beschreibung</label>
+        <textarea id="idea-desc-input" class="form-textarea" placeholder="Was soll umgesetzt werden? Warum ist es wertvoll?"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Priorität</label>
+        <div class="priority-picker">
+          <div class="priority-option" data-val="kritisch">
+            <input type="radio" name="priority" value="kritisch" id="p-kritisch">
+            <label class="priority-label" for="p-kritisch">
+              <span class="priority-dot"></span>
+              Kritisch
+            </label>
+          </div>
+          <div class="priority-option" data-val="hoch">
+            <input type="radio" name="priority" value="hoch" id="p-hoch">
+            <label class="priority-label" for="p-hoch">
+              <span class="priority-dot"></span>
+              Hoch
+            </label>
+          </div>
+          <div class="priority-option" data-val="mittel">
+            <input type="radio" name="priority" value="mittel" id="p-mittel" checked>
+            <label class="priority-label" for="p-mittel">
+              <span class="priority-dot"></span>
+              Mittel
+            </label>
+          </div>
+          <div class="priority-option" data-val="niedrig">
+            <input type="radio" name="priority" value="niedrig" id="p-niedrig">
+            <label class="priority-label" for="p-niedrig">
+              <span class="priority-dot"></span>
+              Niedrig
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="idea-category-input">Kategorie</label>
+          <input type="text" id="idea-category-input" class="form-input" placeholder="z.B. Design, Backend…" maxlength="50">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="idea-status-select">Status</label>
+          <select id="idea-status-select" class="form-select">
+            <option value="offen">Offen</option>
+            <option value="in-arbeit">In Arbeit</option>
+            <option value="umgesetzt">Umgesetzt</option>
+            <option value="verworfen">Verworfen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="modal-cancel">Abbrechen</button>
+        <button type="submit" class="btn btn-primary" id="submit-btn">Speichern</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Confirm Delete ── -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h3>Idee löschen?</h3>
+    <p><span id="confirm-title"></span> wird unwiderruflich gelöscht.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirm-no">Abbrechen</button>
+      <button class="btn btn-danger" id="confirm-yes">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toasts ── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── FAB for mobile ── -->
+<button class="btn btn-primary" id="btn-add-2" style="
+  display:none;
+  position:fixed;
+  bottom:24px;right:24px;
+  width:56px;height:56px;
+  border-radius:50%;
+  padding:0;
+  justify-content:center;
+  box-shadow:0 4px 20px rgba(99,102,241,.5);
+  z-index:50;
+  font-size:1.5rem;
+" aria-label="Neue Idee">+</button>
+
+<style>
+@media(max-width:640px){
+  header .btn-primary { display: none; }
+  #btn-add-2 { display: flex !important; }
+}
+</style>
+
+<script src="app.js"></script>
+</body>
+</html>
